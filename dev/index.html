@@ -148,7 +148,7 @@ button:disabled{opacity:.4;cursor:default}
 }
 </style>
 </head>
-<body><div style="position:fixed;top:6px;right:8px;z-index:99999;background:#e5484d;color:#fff;font:600 11px/1.6 system-ui,sans-serif;padding:0 8px;border-radius:4px;pointer-events:none">DEV · 12-25 19:09</div>
+<body><div style="position:fixed;top:6px;right:8px;z-index:99999;background:#e5484d;color:#fff;font:600 11px/1.6 system-ui,sans-serif;padding:0 8px;border-radius:4px;pointer-events:none">DEV · 12-25 19:10</div>
 <header><h1>Angle <b>Studio</b></h1><p>렌즈·샷·앵글을 맞추고, 그 구도를 이미지 제작 요청 문장으로 옮겨요</p></header>
 <div class="wrap">
 <div class="left">
@@ -244,7 +244,7 @@ button:disabled{opacity:.4;cursor:default}
 </div>
 <div class="opt" id="opt-prompt" role="tabpanel" hidden>
  <h2>렌더링 프롬프트</h2>
- <div class="seg" id="useSeg" role="group" aria-label="요청문 종류"><button data-c="1">새 컷 (A 기준)</button><button data-c="0">구도만</button></div>
+ <div class="seg" id="useSeg" role="group" aria-label="요청문 종류"><button data-c="1">앵글 변경</button><button data-c="0">구도 추출</button></div>
  <p class="hint" id="useHint"></p>
  <div class="f" id="styleF"><label for="style">앞에 붙일 스타일</label><input type="text" id="style" autocomplete="off"></div>
  <textarea id="ko" readonly aria-label="한국어 요청 문장"></textarea>
@@ -591,7 +591,7 @@ function texts(C){
  $('en').value=`${pre}${sh[1]}, ${S.lens}mm full-frame equivalent ${ln[1]} lens, ${S.ratio} frame. Camera ${S.h} m high (${pn[1]}), ${S.dist} m from the subject, azimuth ${S.az}°. ${an[1][0].toUpperCase()+an[1].slice(1)}, camera tilt ${sg(pt)}° (positive looks up)${S.roll?`, Dutch angle ${S.roll}°`:''}${panEn}. Subject ${po[1]}, in ${fn[1]} (${Math.round(rel())}° from camera). Rectilinear lens, no distortion.`;
  if(S.cut)cutTexts(C,{sh,ln,an,fn,pt,sg,panKo,panEn,vf});
 }
-// 새 컷 공통 요청문: A를 보고 채울 칸 없이 카메라 값만 자동으로 바뀐다. 첫 이미지 A(히어로 프레임), 둘째 이미지 B(프레임 이미지)
+// 앵글 변경 공통 요청문: A를 보고 채울 칸 없이 카메라 값만 자동으로 바뀐다. 첫 이미지 A(히어로 프레임), 둘째 이미지 B(프레임 이미지)
 function cutTexts(C,{sh,ln,an,fn,pt,sg,panKo,panEn,vf}){
  const d=-Math.round(rel()),a=Math.abs(d);
  const y=Math.round((.5+Math.tan(C.pitch*R)/(2*Math.tan(vf*R/2)))*100),out=Math.abs(C.pitch)>=89||y<0||y>100,up=C.pitch<0;
@@ -698,7 +698,7 @@ function ui(){
  if(document.activeElement!==$('style'))$('style').value=S.style;
  for(const b of $('useSeg').children){const on=(b.dataset.c==='1')===S.cut;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
  $('styleF').hidden=S.cut;
- $('useHint').textContent=S.cut?'완성된 이미지(A)를 지금 카메라로 다시 그리는 공통 요청문이에요. 이미지 도구에 A, 프레임 이미지 순서로 넣고 이 글을 그대로 붙여넣으세요. 고칠 곳은 없어요.':'지금 구도를 이미지 제작 요청 문장으로 옮긴 거예요. 카메라를 움직이면 같이 바뀌어요.';
+ $('useHint').textContent=S.cut?'완성된 이미지(A)의 내용은 그대로 두고 카메라 앵글만 바꾸는 요청문이에요. 이미지 도구에 A, 프레임 이미지 순서로 넣고 이 글을 그대로 붙여넣으세요. 고칠 곳은 없어요.':'지금 카메라의 구도만 뽑아낸 문장이에요. 완성된 이미지 없이 새로 그릴 때 쓰세요.';
  tlSync();histSync();
 }
 function load(s){if(!s||typeof s!=='object')return false;const n={...DEF};
@@ -878,7 +878,7 @@ $('copyEn').onclick=()=>copy($('en').value,'영어 문장을');
 $('copyCode').onclick=()=>{const t='CAMLAB1 '+JSON.stringify(S);$('code').value=t;copy(t,'설정 코드를')};
 $('apply').onclick=()=>{const t=$('code').value.trim().replace(/^CAMLAB1\s*/,'');try{mark();pending=false;if(load(JSON.parse(t))){T=0;rebase();sync();toast('설정을 적용했어요.')}else toast('설정 코드를 읽지 못했어요.')}catch{toast('설정 코드를 읽지 못했어요.')}};
 $('reset').onclick=()=>{mark();pending=false;S={...DEF,keys:S.keys,pane:S.pane,two:S.two,opt:S.opt};fitShot();sync();toast('카메라를 처음 설정으로 돌렸어요. 키프레임은 그대로예요.')};
-function frameCanvas(){const a=ratio(),w=a>=1?1600:Math.round(1600*a),h=a>=1?Math.round(1600/a):1600,k=document.createElement('canvas');k.width=w;k.height=h;const o=S;if(S.cut)S={...S,thirds:false,horizon:false,axes:false,ppl:S.ppl||[]}; // 새 컷: 보조선과 기본 배경 인물은 빼고, 직접 배치한 배경 인물만 남긴다
+function frameCanvas(){const a=ratio(),w=a>=1?1600:Math.round(1600*a),h=a>=1?Math.round(1600/a):1600,k=document.createElement('canvas');k.width=w;k.height=h;const o=S;if(S.cut)S={...S,thirds:false,horizon:false,axes:false,ppl:S.ppl||[]}; // 앵글 변경: 보조선과 기본 배경 인물은 빼고, 직접 배치한 배경 인물만 남긴다
  try{render(k.getContext('2d'),w,h,true)}finally{S=o}return k}
 const png=k=>new Promise((ok,no)=>k.toBlob(b=>b?ok(b):no(Error('png')),'image/png'));
 const baseName=()=>`angle-studio_${S.lens}mm_h${S.h}m_d${S.dist}m_az${S.az}`;
