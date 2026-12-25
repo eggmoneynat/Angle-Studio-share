@@ -74,6 +74,7 @@ h2{font-size:16px;margin:26px 0 8px}
 .opt h2:first-child{margin-top:0}
 textarea,input[type=text]{width:100%;font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 textarea{height:190px;resize:vertical;font-size:14px;margin-top:8px}
+.dls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 button,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
 button:hover{border-color:var(--ink)}
@@ -147,7 +148,7 @@ button:disabled{opacity:.4;cursor:default}
 }
 </style>
 </head>
-<body><div style="position:fixed;top:6px;right:8px;z-index:99999;background:#e5484d;color:#fff;font:600 11px/1.6 system-ui,sans-serif;padding:0 8px;border-radius:4px;pointer-events:none">DEV · 12-25 19:03</div>
+<body><div style="position:fixed;top:6px;right:8px;z-index:99999;background:#e5484d;color:#fff;font:600 11px/1.6 system-ui,sans-serif;padding:0 8px;border-radius:4px;pointer-events:none">DEV · 12-25 19:09</div>
 <header><h1>Angle <b>Studio</b></h1><p>렌즈·샷·앵글을 맞추고, 그 구도를 이미지 제작 요청 문장으로 옮겨요</p></header>
 <div class="wrap">
 <div class="left">
@@ -248,7 +249,9 @@ button:disabled{opacity:.4;cursor:default}
  <div class="f" id="styleF"><label for="style">앞에 붙일 스타일</label><input type="text" id="style" autocomplete="off"></div>
  <textarea id="ko" readonly aria-label="한국어 요청 문장"></textarea>
  <textarea id="en" readonly aria-label="English prompt"></textarea>
- <div class="btns"><button class="pri" id="copyKo">한국어 복사</button><button id="copyEn">English 복사</button><button id="frame">프레임 이미지</button></div>
+ <h2>다운로드</h2>
+ <div class="dls"><button id="copyKo">한국어 복사</button><button id="copyEn">영어 복사</button><button id="frame">프레임 이미지</button><button class="pri" id="dlAll">모두 다운로드</button></div>
+ <p class="hint">복사는 글을 클립보드에 담고, 프레임 이미지는 PNG로 받아요. 모두 다운로드는 한국어·영어 글과 프레임 이미지를 ZIP 하나로 받아요.</p>
 </div>
 </aside>
 </div>
@@ -871,12 +874,30 @@ $('bgReset').onclick=()=>{mark();pending=false;S.ppl=null;pHi=-1;sync();toast('�
 let toastT=0;function toast(t){$('toast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',2800)}
 async function copy(t,what){try{await navigator.clipboard.writeText(t);toast(`${what} 복사했어요.`)}catch{toast('복사가 막혔어요. 글자를 직접 선택해 복사하세요.')}}
 $('copyKo').onclick=()=>copy($('ko').value,'한국어 문장을');
-$('copyEn').onclick=()=>copy($('en').value,'English 문장을');
+$('copyEn').onclick=()=>copy($('en').value,'영어 문장을');
 $('copyCode').onclick=()=>{const t='CAMLAB1 '+JSON.stringify(S);$('code').value=t;copy(t,'설정 코드를')};
 $('apply').onclick=()=>{const t=$('code').value.trim().replace(/^CAMLAB1\s*/,'');try{mark();pending=false;if(load(JSON.parse(t))){T=0;rebase();sync();toast('설정을 적용했어요.')}else toast('설정 코드를 읽지 못했어요.')}catch{toast('설정 코드를 읽지 못했어요.')}};
 $('reset').onclick=()=>{mark();pending=false;S={...DEF,keys:S.keys,pane:S.pane,two:S.two,opt:S.opt};fitShot();sync();toast('카메라를 처음 설정으로 돌렸어요. 키프레임은 그대로예요.')};
-$('frame').onclick=()=>{const a=ratio(),w=a>=1?1600:Math.round(1600*a),h=a>=1?Math.round(1600/a):1600,k=document.createElement('canvas');k.width=w;k.height=h;const o=S;if(S.cut)S={...S,thirds:false,horizon:false,axes:false,ppl:S.ppl||[]}; // 새 컷: 보조선과 기본 배경 인물은 빼고, 직접 배치한 배경 인물만 남긴다
- render(k.getContext('2d'),w,h,true);S=o;$('img').src=k.toDataURL('image/png');$('dlg').showModal()};
+function frameCanvas(){const a=ratio(),w=a>=1?1600:Math.round(1600*a),h=a>=1?Math.round(1600/a):1600,k=document.createElement('canvas');k.width=w;k.height=h;const o=S;if(S.cut)S={...S,thirds:false,horizon:false,axes:false,ppl:S.ppl||[]}; // 새 컷: 보조선과 기본 배경 인물은 빼고, 직접 배치한 배경 인물만 남긴다
+ try{render(k.getContext('2d'),w,h,true)}finally{S=o}return k}
+const png=k=>new Promise((ok,no)=>k.toBlob(b=>b?ok(b):no(Error('png')),'image/png'));
+const baseName=()=>`angle-studio_${S.lens}mm_h${S.h}m_d${S.dist}m_az${S.az}`;
+// ZIP(무압축): 파일 이름은 영문만 쓴다
+function zip(files){
+ const T=zip.T||=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n}),d=new Date(),out=[],dir=[];let off=0,dl=0;
+ const tm=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,dt=d.getFullYear()-1980<<9|d.getMonth()+1<<5|d.getDate();
+ const rec=L=>{const v=new DataView(new ArrayBuffer(L.reduce((n,x)=>n+x[0],0)));let p=0;for(const[n,x]of L){n===4?v.setUint32(p,x,true):v.setUint16(p,x,true);p+=n}return new Uint8Array(v.buffer)};
+ for(const[name,u]of files){let c=-1;for(const b of u)c=T[(c^b)&255]^c>>>8;c=(c^-1)>>>0;
+  const nm=new TextEncoder().encode(name),m=[[2,20],[2,0],[2,0],[2,tm],[2,dt],[4,c],[4,u.length],[4,u.length],[2,nm.length],[2,0]],h=rec([[4,0x04034b50],...m]),e=rec([[4,0x02014b50],[2,20],...m,[2,0],[2,0],[2,0],[4,0],[4,off]]);
+  out.push(h,nm,u);dir.push(e,nm);off+=h.length+nm.length+u.length;dl+=e.length+nm.length}
+ return new Blob([...out,...dir,rec([[4,0x06054b50],[2,0],[2,0],[2,files.length],[2,files.length],[4,dl],[4,off],[2,0]])],{type:'application/zip'})}
+async function saveFile(filename,data,what){try{await dl.save({filename,data});toast(dl===linkDl?`${what} 다운로드를 시작했어요.`:`${what} 저장을 마쳤어요.`)}catch{toast('저장이 취소됐거나 막혔어요. 다시 눌러 주세요.')}}
+$('frame').onclick=async()=>{const k=frameCanvas();$('img').src=k.toDataURL('image/png'); // tools/의 추출 도구도 이 그림을 읽는다
+ if(!dl)return $('dlg').showModal();
+ const n=baseName();await saveFile(n+'_frame.png',await png(k),'프레임 이미지')};
+$('dlAll').onclick=async()=>{if(!dl)return toast('여기서는 파일을 저장할 수 없어요. 복사와 프레임 이미지를 써 주세요.');
+ const n=baseName(),t=new TextEncoder(),ko=t.encode($('ko').value),en=t.encode($('en').value),im=new Uint8Array(await(await png(frameCanvas())).arrayBuffer());
+ await saveFile(n+'.zip',zip([[n+'_prompt_ko.txt',ko],[n+'_prompt_en.txt',en],[n+'_frame.png',im]]),'ZIP 파일(3개 묶음)')};
 $('close').onclick=()=>$('dlg').close();
 
 // ── 타임라인
@@ -951,7 +972,7 @@ addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||e.target.closest?.
 
 // 영상: 화면 밖 카메라로 실시간 녹화. S는 프레임마다 잠깐 바꿨다가 되돌린다
 // 저장: claude.ai에서는 downloads 기능, 그 밖(직원용 페이지·파일로 열기)에서는 일반 다운로드 링크
-const linkDl={save:async({filename})=>{const a=document.createElement('a');a.href=vurl;a.download=filename;document.body.append(a);a.click();a.remove()}};
+const linkDl={save:async({filename,data})=>{const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}};
 let recd=null,vblob=null,vurl='',dl=window.claude?null:linkDl;
 if(window.claude)Promise.resolve(window.claude.use?.('downloads')).then(d=>{dl=d||null;if(vblob)$('vsave').hidden=!dl}).catch(()=>{});
 $('rec').onclick=()=>{
