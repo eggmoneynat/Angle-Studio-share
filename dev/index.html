@@ -52,10 +52,10 @@ aside{border-left:1px solid var(--line);background:var(--panel)}
 .otabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-bottom:1px solid var(--line)}
 .otabs button{border:0;border-radius:0;background:none;min-height:52px;padding:4px;font-size:15px;font-weight:500;color:var(--mut);box-shadow:inset 0 -3px transparent}
 .otabs button:hover{color:var(--ink)}.otabs button.on{color:var(--acct);box-shadow:inset 0 -3px var(--acc)}.otabs button:focus-visible{outline-offset:-3px}
-.opt{padding:20px 20px 40px}
+.opt{padding:18px 20px 20px}
 #presets{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}#presets button{min-height:46px}
 .opt .checks{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:15px}
-.keys{margin:0;font-size:14px}.keys dt{font-weight:700;margin:14px 0 4px}.keys dd{margin:0;display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.keys{margin:0;font-size:14px}.keys dt{font-weight:700;margin:14px 0 4px}.keys dd{margin:0;display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--line)}
 .keys b{font-weight:500}.keys span{color:var(--mut);text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:38px;padding:6px 11px;font-size:14px}
@@ -84,7 +84,14 @@ button.pri{background:var(--acc);border-color:var(--acc);color:var(--ink);font-w
 select{width:100%;font-size:16px}
 .f{margin-top:16px}
 .f label{display:block;font-weight:500;font-size:14px;margin-bottom:4px}
-.lab{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:36px}.lab label{margin:0}
+/* 옵션 한 줄: 이름 (!) | 조절바·선택 | 값 */
+.row{display:grid;grid-template-columns:54px minmax(0,1fr) 78px;gap:10px;align-items:center;min-height:42px}.row.two{grid-template-columns:54px minmax(0,1fr)}.row.keep{grid-template-columns:minmax(0,1fr) 18px}
+.nm{display:flex;align-items:center;gap:6px;white-space:nowrap}.nm label{font-weight:500;font-size:14px}
+.row select{min-height:36px;padding:4px 6px;font-size:14px}.row .num{width:78px}.row .num i{flex:none}.row .num input[type=text]{width:100%;padding-left:4px}
+.row output{font:500 15px "Space Grotesk","Noto Sans KR",sans-serif;color:var(--acct);text-align:right;padding-right:9px;white-space:nowrap}
+.tip{position:relative;flex:none;display:inline-grid;place-items:center;width:18px;height:18px;min-height:0;padding:0;border-radius:50%;font:700 12px/1 "Space Grotesk",sans-serif;color:var(--mut);background:none;border-color:#b9b9b5;cursor:help;vertical-align:2px}.tip::after{content:"";position:absolute;inset:-9px -6px}
+.tip:is(:hover,:focus-visible,.on){color:var(--acct);border-color:var(--acc);background:var(--tint)}
+#tipBox{position:fixed;z-index:40;width:max-content;max-width:min(280px,calc(100vw - 24px));background:var(--ink);color:#fff;font-size:13px;line-height:1.5;padding:9px 12px;border-radius:9px;pointer-events:none;box-shadow:0 6px 18px #17181a40}
 .num{display:flex;align-items:center;flex:none;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--acct);font:500 15px "Space Grotesk","Noto Sans KR",sans-serif;padding-right:9px;cursor:text}
 .num:hover{border-color:var(--acc)}.num:focus-within{border-color:var(--acc);box-shadow:0 0 0 2px var(--tint)}
 .num input[type=text]{width:66px;font:inherit;color:inherit;background:none;border:0;outline:0;text-align:right;padding:5px 3px 5px 8px;min-height:32px}
@@ -92,7 +99,8 @@ select{width:100%;font-size:16px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:linear-gradient(90deg,var(--acc) var(--p,50%),#d9d9d6 0) center/100% 5px no-repeat;border-radius:3px;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:0 0 0 1px #17181a33}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:0 0 0 1px #17181a33}
-#keep{width:100%;margin-top:10px;font-size:14px}
+#keep{width:100%;min-height:36px;padding:4px 10px;font-size:14px}
+#faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}#faces button{min-height:36px;padding:4px 2px;font-size:13px}
 dialog{border:0;border-radius:14px;padding:16px;max-width:min(92vw,1100px);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#000a}
 dialog img{max-width:100%;max-height:72vh;display:block;border-radius:8px}
@@ -135,12 +143,19 @@ button:disabled{opacity:.4;cursor:default}
  .mon{flex:1 0 338px;grid-template-rows:minmax(0,1fr) auto}.panes{min-height:0;grid-template-rows:minmax(0,1fr)}#sysBox{grid-template-rows:minmax(0,1fr);min-height:0}
  .pane{min-height:0}.pane canvas{position:absolute;inset:0}
 }
+/* 낮은 창(노트북): 옵션을 더 촘촘하게 */
+@media (min-width:901px) and (max-height:800px){
+ .opt{padding:12px 20px 10px}.opt h2{margin:14px 0 4px}.otabs button{min-height:44px}
+ .row{min-height:33px}.row :is(select,#keep),#faces button{min-height:30px;padding-block:2px}.row .num input[type=text]{min-height:28px;padding-block:2px}.row input[type=range]{height:28px}
+ #faces{gap:5px}textarea{height:116px}.dls button{min-height:38px;padding-block:4px}
+}
 @media(max-width:900px){
  .left{display:contents}.vf{position:sticky;top:0}.pane{height:var(--h)}.opt{padding:16px 12px 48px}.otabs{position:static}
  .bar{grid-template-columns:70px minmax(0,1fr) auto!important;gap:6px}.rl b{font-size:13px}.rl small{font-size:13px}#play{min-width:0;padding:8px}#add{padding:8px 10px}.mon{grid-template-columns:minmax(0,1fr) 48px;gap:6px}
  .wrap{display:block}
  .vf{margin:0;padding:8px 12px;border-width:0 0 1px;border-radius:0 0 16px 16px;box-shadow:0 6px 14px #0000001a}.wrap{background:#ebebe9}aside{background:var(--panel)}
  .panes,.panes.two{grid-template-columns:minmax(0,1fr);--h:clamp(190px,36dvh,380px)}.two .modes .zb{min-width:30px}
+ .row{min-height:48px}.row :is(select,#keep),#faces button{min-height:44px}.row select{font-size:16px}
  .vf:has(.two){position:static}.num input[type=text]{font-size:16px}#readSlot .read{grid-template-columns:repeat(2,minmax(0,1fr))}
  .stage{margin:12px 8px;padding:12px}#readSlot{margin:0 8px 12px}
  aside{border-left:0;border-top:1px solid var(--line)}
@@ -148,7 +163,7 @@ button:disabled{opacity:.4;cursor:default}
 }
 </style>
 </head>
-<body><div style="position:fixed;top:6px;right:8px;z-index:99999;background:#e5484d;color:#fff;font:600 11px/1.6 system-ui,sans-serif;padding:0 8px;border-radius:4px;pointer-events:none">DEV · 12-25 19:10</div>
+<body><div style="position:fixed;top:6px;right:8px;z-index:99999;background:#e5484d;color:#fff;font:600 11px/1.6 system-ui,sans-serif;padding:0 8px;border-radius:4px;pointer-events:none">DEV · 12-25 19:15</div>
 <header><h1>Angle <b>Studio</b></h1><p>렌즈·샷·앵글을 맞추고, 그 구도를 이미지 제작 요청 문장으로 옮겨요</p></header>
 <div class="wrap">
 <div class="left">
@@ -186,31 +201,24 @@ button:disabled{opacity:.4;cursor:default}
 <aside aria-label="옵션창">
 <div class="otabs" id="otabs" role="tablist" aria-label="옵션창"></div>
 <div class="opt" id="opt-cam" role="tabpanel">
- <h2>카메라 설정</h2>
- <p class="hint">숫자를 누르면 직접 입력할 수 있어요. 엔터로 적용, 위아래 화살표로 조금씩 바꿔요.</p>
- <div class="f"><div class="lab"><label for="lens">렌즈</label><span class="num"><input type="text" id="lensN" inputmode="decimal" autocomplete="off" aria-label="렌즈 직접 입력"><i style="font-style:normal">mm</i></span></div><select id="lens"></select></div>
- <div class="f"><div class="lab"><label for="shot">샷 사이즈</label><output id="shotO"></output></div><select id="shot"></select>
-  <p class="hint">샷을 고르면 렌즈에 맞춰 거리를 계산해요.</p></div>
- <button id="keep">렌즈 바꿀 때 샷 크기 유지: 끔</button>
- <p class="hint">켜면 렌즈를 바꿀 때 거리도 함께 바뀌어, 같은 크기에서 원근(압축·과장)만 비교할 수 있어요.</p>
- <div class="f"><div class="lab"><label for="h">카메라 높이</label><span class="num"><input type="text" id="hN" inputmode="decimal" autocomplete="off" aria-label="카메라 높이 직접 입력"><i style="font-style:normal">m</i></span></div><input type="range" id="h" min="0" max="1000" step="1"></div>
- <div class="f"><div class="lab"><label for="dist">인물까지 수평 거리</label><span class="num"><input type="text" id="distN" inputmode="decimal" autocomplete="off" aria-label="인물까지 수평 거리 직접 입력"><i style="font-style:normal">m</i></span></div><input type="range" id="dist" min="0" max="1000" step="1"></div>
- <div class="f"><div class="lab"><label for="az">카메라 방위 · 오빗</label><span class="num"><input type="text" id="azN" autocomplete="off" aria-label="카메라 방위 · 오빗 직접 입력"><i style="font-style:normal">°</i></span></div><input type="range" id="az" min="-180" max="180" step="1"></div>
- <div class="f"><div class="lab"><label for="tilt">틸트 보정</label><span class="num"><input type="text" id="tiltN" autocomplete="off" aria-label="틸트 보정 직접 입력"><i style="font-style:normal">°</i></span></div><input type="range" id="tilt" min="-60" max="60" step="1">
-  <p class="hint">카메라는 항상 인물을 겨눠요. 여기서 위(+)·아래(−)로 더 꺾어요.</p></div>
- <div class="f"><div class="lab"><label for="pan">팬 보정</label><span class="num"><input type="text" id="panN" autocomplete="off" aria-label="팬 보정 직접 입력"><i style="font-style:normal">°</i></span></div><input type="range" id="pan" min="-40" max="40" step="1"></div>
- <div class="f"><div class="lab"><label for="roll">더치 앵글 · 롤</label><span class="num"><input type="text" id="rollN" autocomplete="off" aria-label="더치 앵글 · 롤 직접 입력"><i style="font-style:normal">°</i></span></div><input type="range" id="roll" min="-45" max="45" step="1"></div>
- <h2 style="margin-top:28px">인물</h2>
- <div class="f" style="margin-top:0"><label for="pose">포즈</label><select id="pose"></select>
-  <p class="hint">목각 마네킹의 관절 회전값으로 만든 포즈예요. 뼈 이름을 블렌더식(upper_arm.L 등)으로 맞춰 두어, 나중에 블렌더 리그와 연결할 수 있어요.</p></div>
- <div class="f"><div class="lab"><label for="rel">인물 방향 · 카메라 기준</label><span class="num"><input type="text" id="relN" autocomplete="off" aria-label="인물 방향 · 카메라 기준 직접 입력"><i style="font-style:normal">°</i></span></div><input type="range" id="rel" min="-180" max="180" step="1">
-  <div class="chips" id="faces" style="margin-top:8px"></div>
-  <p class="hint">인물은 원점에 서 있어요. 카메라를 돌리면 보이는 면이 바뀌어요.</p></div>
- <div class="f"><label for="ratio">화면 비율</label><select id="ratio"></select></div>
+ <h2>카메라 설정 <button type="button" class="tip" data-tip="숫자를 누르면 직접 입력할 수 있어요. 엔터로 적용하고, 위아래 화살표로 조금씩 바꿔요." aria-label="카메라 설정 설명: 숫자를 누르면 직접 입력할 수 있어요. 엔터로 적용하고, 위아래 화살표로 조금씩 바꿔요.">!</button></h2>
+ <div class="row"><span class="nm"><label for="lens">렌즈</label><button type="button" class="tip" data-tip="초점거리(풀프레임 기준)예요. 작을수록 넓게, 클수록 좁고 크게 보여요." aria-label="렌즈 설명: 초점거리(풀프레임 기준)예요. 작을수록 넓게, 클수록 좁고 크게 보여요.">!</button></span><select id="lens"></select><span class="num"><input type="text" id="lensN" inputmode="decimal" autocomplete="off" aria-label="렌즈 직접 입력"><i style="font-style:normal">mm</i></span></div>
+ <div class="row"><span class="nm"><label for="shot">샷</label><button type="button" class="tip" data-tip="샷 사이즈예요. 고르면 렌즈에 맞춰 거리를 계산해요. 오른쪽 숫자는 인물 자리에서 화면 세로에 담기는 길이예요." aria-label="샷 설명: 샷 사이즈예요. 고르면 렌즈에 맞춰 거리를 계산해요. 오른쪽 숫자는 인물 자리에서 화면 세로에 담기는 길이예요.">!</button></span><select id="shot"></select><output id="shotO"></output></div>
+ <div class="row keep"><button id="keep">렌즈 바꿀 때 샷 크기 유지: 끔</button><button type="button" class="tip" data-tip="켜면 렌즈를 바꿀 때 거리도 함께 바뀌어, 같은 크기에서 원근(압축·과장)만 비교할 수 있어요." aria-label="샷 크기 유지 설명: 켜면 렌즈를 바꿀 때 거리도 함께 바뀌어, 같은 크기에서 원근(압축·과장)만 비교할 수 있어요.">!</button></div>
+ <div class="row"><span class="nm"><label for="h">높이</label><button type="button" class="tip" data-tip="바닥에서 카메라까지의 높이예요." aria-label="높이 설명: 바닥에서 카메라까지의 높이예요.">!</button></span><input type="range" id="h" min="0" max="1000" step="1"><span class="num"><input type="text" id="hN" inputmode="decimal" autocomplete="off" aria-label="높이 직접 입력"><i style="font-style:normal">m</i></span></div>
+ <div class="row"><span class="nm"><label for="dist">거리</label><button type="button" class="tip" data-tip="카메라에서 인물까지의 수평 거리예요." aria-label="거리 설명: 카메라에서 인물까지의 수평 거리예요.">!</button></span><input type="range" id="dist" min="0" max="1000" step="1"><span class="num"><input type="text" id="distN" inputmode="decimal" autocomplete="off" aria-label="거리 직접 입력"><i style="font-style:normal">m</i></span></div>
+ <div class="row"><span class="nm"><label for="az">방위</label><button type="button" class="tip" data-tip="카메라가 인물 주위를 도는 각도(오빗)예요. 0°가 인물의 정면 쪽이에요." aria-label="방위 설명: 카메라가 인물 주위를 도는 각도(오빗)예요. 0°가 인물의 정면 쪽이에요.">!</button></span><input type="range" id="az" min="-180" max="180" step="1"><span class="num"><input type="text" id="azN" autocomplete="off" aria-label="방위 직접 입력"><i style="font-style:normal">°</i></span></div>
+ <div class="row"><span class="nm"><label for="tilt">틸트</label><button type="button" class="tip" data-tip="카메라는 항상 인물을 겨눠요. 여기서 위(+)·아래(−)로 더 꺾어요." aria-label="틸트 설명: 카메라는 항상 인물을 겨눠요. 여기서 위(+)·아래(−)로 더 꺾어요.">!</button></span><input type="range" id="tilt" min="-60" max="60" step="1"><span class="num"><input type="text" id="tiltN" autocomplete="off" aria-label="틸트 직접 입력"><i style="font-style:normal">°</i></span></div>
+ <div class="row"><span class="nm"><label for="pan">패닝</label><button type="button" class="tip" data-tip="카메라는 항상 인물을 겨눠요. 여기서 오른쪽(+)·왼쪽(−)으로 더 돌려요." aria-label="패닝 설명: 카메라는 항상 인물을 겨눠요. 여기서 오른쪽(+)·왼쪽(−)으로 더 돌려요.">!</button></span><input type="range" id="pan" min="-40" max="40" step="1"><span class="num"><input type="text" id="panN" autocomplete="off" aria-label="패닝 직접 입력"><i style="font-style:normal">°</i></span></div>
+ <div class="row"><span class="nm"><label for="roll">더치</label><button type="button" class="tip" data-tip="더치 앵글이에요. 카메라를 옆으로 기울여(롤) 화면이 비스듬해져요." aria-label="더치 설명: 더치 앵글이에요. 카메라를 옆으로 기울여(롤) 화면이 비스듬해져요.">!</button></span><input type="range" id="roll" min="-45" max="45" step="1"><span class="num"><input type="text" id="rollN" autocomplete="off" aria-label="더치 직접 입력"><i style="font-style:normal">°</i></span></div>
+ <div class="row two"><span class="nm"><label for="ratio">비율</label><button type="button" class="tip" data-tip="모니터와 프레임 이미지의 가로세로 비율이에요." aria-label="비율 설명: 모니터와 프레임 이미지의 가로세로 비율이에요.">!</button></span><select id="ratio"></select></div>
+ <h2>인물</h2>
+ <div class="row two"><span class="nm"><label for="pose">포즈</label><button type="button" class="tip" data-tip="목각 마네킹의 관절 회전값으로 만든 포즈예요. 뼈 이름은 블렌더식(upper_arm.L 등)이에요." aria-label="포즈 설명: 목각 마네킹의 관절 회전값으로 만든 포즈예요. 뼈 이름은 블렌더식(upper_arm.L 등)이에요.">!</button></span><select id="pose"></select></div>
+ <div class="row"><span class="nm"><label for="rel">방향</label><button type="button" class="tip" data-tip="카메라에서 본 인물의 방향이에요. 인물은 원점에 서 있고, 카메라를 돌리면 보이는 면이 바뀌어요." aria-label="방향 설명: 카메라에서 본 인물의 방향이에요. 인물은 원점에 서 있고, 카메라를 돌리면 보이는 면이 바뀌어요.">!</button></span><input type="range" id="rel" min="-180" max="180" step="1"><span class="num"><input type="text" id="relN" autocomplete="off" aria-label="방향 직접 입력"><i style="font-style:normal">°</i></span></div>
+ <div class="chips" id="faces"></div>
 </div>
 <div class="opt" id="opt-preset" role="tabpanel" hidden>
- <h2>카메라 프리셋</h2>
- <p class="hint">누르면 렌즈·샷·앵글이 한 번에 바뀌어요.</p>
+ <h2>카메라 프리셋 <button type="button" class="tip" data-tip="누르면 렌즈·샷·앵글이 한 번에 바뀌어요." aria-label="카메라 프리셋 설명: 누르면 렌즈·샷·앵글이 한 번에 바뀌어요.">!</button></h2>
  <div class="chips" id="presets" aria-label="프리셋"></div>
  <h2>설정 저장·불러오기</h2>
  <div class="btns"><button id="copyCode">설정 코드 복사</button><button id="reset">초기화</button></div>
@@ -218,7 +226,7 @@ button:disabled{opacity:.4;cursor:default}
  <div class="btns"><button id="apply">적용</button></div>
 </div>
 <div class="opt" id="opt-mon" role="tabpanel" hidden>
- <h2>화면에 보이는 것</h2>
+ <h2>화면에 보이는 것 <button type="button" class="tip" data-tip="가상 핀홀(직선) 투영으로 계산한 구도 가이드예요. 렌즈 왜곡·심도·실제 렌더링은 들어가지 않아요. 마네킹 키 약 1.75m, 풀프레임(36×24mm) 기준. 좌표는 블렌더와 같게 Z가 위, 인물 정면이 −Y 방향이에요." aria-label="화면 설명: 가상 핀홀(직선) 투영으로 계산한 구도 가이드예요. 렌즈 왜곡·심도·실제 렌더링은 들어가지 않아요. 마네킹 키 약 1.75m, 풀프레임(36×24mm) 기준. 좌표는 블렌더와 같게 Z가 위, 인물 정면이 −Y 방향이에요.">!</button></h2>
  <div class="checks">
   <label><input type="checkbox" id="thirds"> 삼분할</label>
   <label><input type="checkbox" id="horizon"> 수평선(눈높이)</label>
@@ -240,7 +248,6 @@ button:disabled{opacity:.4;cursor:default}
    <dt>공통</dt>
    <dd><b>Shift</b><span>수평·수직으로만</span></dd><dd><b>Alt(⌥)+왼쪽 드래그</b><span>휠 버튼 대신</span></dd><dd><b>스페이스바</b><span>재생·정지</span></dd><dd><b>⌘Z / ⇧⌘Z</b><span>되돌리기 / 다시 실행</span></dd>
   </dl>
- <p class="hint">가상 핀홀(직선) 투영으로 계산한 구도 가이드예요. 렌즈 왜곡·심도·실제 렌더링은 들어가지 않아요. 마네킹 키 약 1.75m, 풀프레임(36×24mm) 기준. 좌표는 블렌더와 같게 Z가 위, 인물 정면이 −Y 방향이에요.</p>
 </div>
 <div class="opt" id="opt-prompt" role="tabpanel" hidden>
  <h2>렌더링 프롬프트</h2>
@@ -249,15 +256,15 @@ button:disabled{opacity:.4;cursor:default}
  <div class="f" id="styleF"><label for="style">앞에 붙일 스타일</label><input type="text" id="style" autocomplete="off"></div>
  <textarea id="ko" readonly aria-label="한국어 요청 문장"></textarea>
  <textarea id="en" readonly aria-label="English prompt"></textarea>
- <h2>다운로드</h2>
+ <h2>다운로드 <button type="button" class="tip" data-tip="복사는 글을 클립보드에 담고, 프레임 이미지는 PNG로 받아요. 모두 다운로드는 한국어·영어 글과 프레임 이미지를 ZIP 하나로 받아요." aria-label="다운로드 설명: 복사는 글을 클립보드에 담고, 프레임 이미지는 PNG로 받아요. 모두 다운로드는 한국어·영어 글과 프레임 이미지를 ZIP 하나로 받아요.">!</button></h2>
  <div class="dls"><button id="copyKo">한국어 복사</button><button id="copyEn">영어 복사</button><button id="frame">프레임 이미지</button><button class="pri" id="dlAll">모두 다운로드</button></div>
- <p class="hint">복사는 글을 클립보드에 담고, 프레임 이미지는 PNG로 받아요. 모두 다운로드는 한국어·영어 글과 프레임 이미지를 ZIP 하나로 받아요.</p>
 </div>
 </aside>
 </div>
 <div class="cmenu" id="pmenu" role="menu" aria-label="배경 인물" hidden><button role="menuitem" id="pdup">복제</button><button role="menuitem" id="pdel">삭제</button></div>
 <div class="cmenu" id="kmenu" role="menu" aria-label="키프레임" hidden><button role="menuitem" id="kmAdd">키프레임 생성</button><button role="menuitem" id="kmDel">키프레임 제거</button></div>
 <div id="toast" role="status"></div>
+<div id="tipBox" hidden></div>
 <dialog id="dlg"><img id="img" alt="현재 프레임"><p class="hint">이미지를 오른쪽 클릭하거나 길게 눌러 저장하세요.</p><div class="btns"><button id="close">닫기</button></div></dialog>
 <dialog id="vdlg"><canvas id="vcan"></canvas><video id="vid" controls loop playsinline hidden></video><p class="hint" id="vmsg" role="status"></p><div class="btns"><button class="pri" id="vsave" hidden>영상 저장</button><button id="vclose">닫기</button></div></dialog>
 <script>
@@ -666,6 +673,15 @@ for(const k in NUM){const e=$(k+'N');e.title=`${NUM[k].lo} ~ ${NUM[k].hi}`;
   if(ev.key==='Enter'){if(typing===k)numSet(k,e.value);e.select()}
   else if(ev.key==='Escape'){typing='';ui();e.select()}
   else if(ev.key==='ArrowUp'||ev.key==='ArrowDown'){ev.preventDefault();numSet(k,e.value,(ev.key==='ArrowUp'?1:-1)*NUM[k].st*(ev.shiftKey?10:1));e.select()}})}
+// (!) 설명: 올리거나 누르면(터치) 보인다. 옵션창에 잘리지 않게 화면 기준으로 띄운다
+{const box=$('tipBox');let cur=null;
+ const off=()=>{cur?.classList.remove('on');cur=null;box.hidden=true};
+ const on=b=>{off();cur=b;b.classList.add('on');box.textContent=b.dataset.tip;box.hidden=false;const r=b.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight;box.style.left=clamp(r.left+r.width/2-w/2,12,innerWidth-w-12)+'px';box.style.top=(r.bottom+8+h>innerHeight-8?r.top-h-8:r.bottom+8)+'px'};
+ for(const b of document.querySelectorAll('.tip')){
+  b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')on(b)});b.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')off()});
+  b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))on(b)});b.addEventListener('blur',off);
+  let was=false;b.addEventListener('pointerdown',()=>was=cur===b);b.onclick=e=>{if(e.pointerType==='touch'&&was)off();else on(b)}}
+ addEventListener('pointerdown',e=>{if(cur&&!e.target.closest?.('.tip'))off()});addEventListener('scroll',off,true);addEventListener('keydown',e=>{if(e.key==='Escape')off()})}
 // 옵션창 탭
 const OPTS={cam:'카메라',preset:'프리셋',mon:'모니터',prompt:'프롬프트'};
 for(const k in OPTS){const b=document.createElement('button');b.textContent=OPTS[k];b.dataset.o=k;b.id='otab-'+k;b.setAttribute('role','tab');b.setAttribute('aria-controls','opt-'+k);$('opt-'+k).setAttribute('aria-labelledby',b.id);
@@ -688,7 +704,7 @@ function ui(){
  if(!LENS.includes(S.lens)){midLens.value=S.lens;midLens.textContent=`${S.lens}mm · 직접 지정`;if(!midLens.parentNode)$('lens').append(midLens)}else midLens.remove();
  $('lens').value=S.lens;$('shot').value=shotNow();$('ratio').value=S.ratio;$('pose').value=S.pose;
  $('h').value=hToS(S.h);$('dist').value=dToS(S.dist);for(const k of['az','tilt','pan','roll'])$(k).value=S[k];$('rel').value=Math.round(rel());
- $('shotO').textContent=`세로 ${r2(cover())} m`;for(const k in NUM)if(typing!==k)$(k+'N').value=NUM[k].get();
+ $('shotO').textContent=`${r2(cover())} m`;for(const k in NUM)if(typing!==k)$(k+'N').value=NUM[k].get();
  for(const e of document.querySelectorAll('input[type=range]'))e.style.setProperty('--p',(e.value-e.min)/(e.max-e.min)*100+'%');
  layout();
  $('keep').classList.toggle('on',S.keep);$('keep').textContent=`렌즈 바꿀 때 샷 크기 유지: ${S.keep?'켬':'끔'}`;
