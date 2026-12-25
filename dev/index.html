@@ -147,7 +147,7 @@ button:disabled{opacity:.4;cursor:default}
 }
 </style>
 </head>
-<body><div style="position:fixed;top:6px;right:8px;z-index:99999;background:#e5484d;color:#fff;font:600 11px/1.6 system-ui,sans-serif;padding:0 8px;border-radius:4px;pointer-events:none">DEV · 12-25 18:55</div>
+<body><div style="position:fixed;top:6px;right:8px;z-index:99999;background:#e5484d;color:#fff;font:600 11px/1.6 system-ui,sans-serif;padding:0 8px;border-radius:4px;pointer-events:none">DEV · 12-25 19:03</div>
 <header><h1>Angle <b>Studio</b></h1><p>렌즈·샷·앵글을 맞추고, 그 구도를 이미지 제작 요청 문장으로 옮겨요</p></header>
 <div class="wrap">
 <div class="left">
@@ -593,13 +593,22 @@ function cutTexts(C,{sh,ln,an,fn,pt,sg,panKo,panEn,vf}){
  const d=-Math.round(rel()),a=Math.abs(d);
  const y=Math.round((.5+Math.tan(C.pitch*R)/(2*Math.tan(vf*R/2)))*100),out=Math.abs(C.pitch)>=89||y<0||y>100,up=C.pitch<0;
  const hzKo=S.roll?'':out?` 지평선은 화면 ${up?'위쪽':'아래쪽'} 밖에 있다.`:` 지평선은 화면 위에서 ${y}% 높이에 있다.`;
+ // 주인공(서 있는 키 1.75m)이 화면에서 차지하는 자리. 숫자를 적어야 이미지 도구가 크기를 맞춘다
+ const at=Y=>{const v=sub([0,Y,0],C.P),z=dot(v,C.f),k=2*z*Math.tan(vf*R/2);return z<.15?null:[Math.round((.5+dot(v,C.r)/(k*ratio()))*100),Math.round((.5-dot(v,C.u)/k)*100)]};
+ const hd=at(1.75),ft=at(0),ok=hd&&ft&&!S.roll&&Math.abs(C.pitch)<60,size=ok?ft[1]-hd[1]:0;
+ const szKo=ok?` 주인공이 똑바로 서 있을 때의 키는 화면 높이의 ${size}%다. 머리 끝은 ${hd[1]<0?'화면 위쪽 밖':hd[1]>100?'화면 아래쪽 밖':`화면 위에서 ${hd[1]}%`}, 발끝은 ${ft[1]>100?'화면 아래쪽 밖':ft[1]<0?'화면 위쪽 밖':`화면 위에서 ${ft[1]}%`}, 가로로는 화면 왼쪽에서 ${Math.round((hd[0]+ft[0])/2)}% 자리에 있다.`:'';
+ const szEn=ok?` Standing upright, the main subject is ${size}% of the frame height: top of the head ${hd[1]<0?'above the frame':hd[1]>100?'below the frame':`${hd[1]}% down from the top`}, feet ${ft[1]>100?'below the frame':ft[1]<0?'above the frame':`${ft[1]}% down from the top`}, horizontally ${Math.round((hd[0]+ft[0])/2)}% from the left.`:'';
+ // 지평선이 화면 위쪽 밖이면 화면 위끝이 닿는 바닥까지의 거리, 아래쪽 밖이면 바닥이 안 보임
+ const far=out&&up&&!S.roll&&-C.pitch-vf/2>0&&-C.pitch-vf/2<89?S.h/Math.tan((-C.pitch-vf/2)*R):0,fm=far<10?r1(far):Math.round(far);
+ const bgKo=far?` 화면 위끝에 보이는 바닥은 카메라에서 약 ${fm}m 떨어진 곳이다. 하늘과 그보다 먼 배경은 이 카메라에 보이지 않으므로 그리지 않는다.`:out&&!up&&!S.roll?' 바닥은 이 카메라에 보이지 않으므로 그리지 않는다.':'';
+ const bgEn=far?` The ground at the top edge of the frame is about ${fm} m from the camera. The sky and any background farther than that are not visible from this camera, so do not draw them.`:out&&!up&&!S.roll?' The ground is not visible from this camera, so do not draw it.':'';
  const hzEn=S.roll?'':out?` The horizon is outside the frame, ${up?'above':'below'} it.`:` The horizon sits ${y}% down from the top of the frame.`;
  const azKo=a<1?'카메라는 주인공의 정면에 있다.':a>179?'카메라는 주인공의 바로 뒤에 있다.':`카메라는 주인공을 정면에서 마주 본 자리에서 ${d>0?'오른쪽':'왼쪽'}으로 ${a}° 돌아간 위치에 있다(${fn[0]}).`;
  const azEn=a<1?'The camera is directly in front of the main subject.':a>179?'The camera is directly behind the main subject.':`Starting from facing the main subject head-on, the camera has moved ${a}° around to the ${d>0?'right':'left'} (${fn[1]}).`;
  $('ko').value=`첫 번째 이미지(A)의 장면을 두 번째 이미지(B)의 카메라 앵글로 다시 그려라.
 
 1. 카메라는 B를 따른다. A의 원래 구도는 따르지 않는다.
-${sh[0]}, ${an[0]}. 풀프레임 환산 ${S.lens}mm ${ln[0]} 렌즈, 화면비 ${S.ratio}. 카메라 높이 ${S.h}m, 주인공까지 수평 거리 ${S.dist}m, 틸트 ${sg(pt)}°(+는 올려다봄)${S.roll?`, 더치 앵글 ${S.roll}°`:''}${panKo}. ${azKo}${hzKo} 직선 투영, 렌즈 왜곡 없음.
+${sh[0]}, ${an[0]}. 풀프레임 환산 ${S.lens}mm ${ln[0]} 렌즈, 화면비 ${S.ratio}. 카메라 높이 ${S.h}m, 주인공까지 수평 거리 ${S.dist}m, 틸트 ${sg(pt)}°(+는 올려다봄)${S.roll?`, 더치 앵글 ${S.roll}°`:''}${panKo}. ${azKo}${szKo}${hzKo}${bgKo} 직선 투영, 렌즈 왜곡 없음.
 
 2. 장면은 A를 따른다. 인물, 의상, 소품, 포즈, 사물, 배경, 빛, 화풍을 그대로 유지한다. 모든 소재는 A의 화면 속 자리가 아니라, 장면 안의 실제 자리를 새 카메라에서 본 위치, 크기, 방향으로 그린다.
 
@@ -609,7 +618,7 @@ ${sh[0]}, ${an[0]}. 풀프레임 환산 ${S.lens}mm ${ln[0]} 렌즈, 화면비 $
  $('en').value=`Redraw the scene in the first image (A) from the camera angle of the second image (B).
 
 1. Follow B for the camera. Do not follow A's original composition.
-${sh[1][0].toUpperCase()+sh[1].slice(1)}, ${an[1]}. ${S.lens}mm full-frame equivalent ${ln[1]} lens, ${S.ratio} frame. Camera ${S.h} m high, ${S.dist} m horizontally from the main subject, tilt ${sg(pt)}° (positive looks up)${S.roll?`, Dutch angle ${S.roll}°`:''}${panEn}. ${azEn}${hzEn} Rectilinear lens, no distortion.
+${sh[1][0].toUpperCase()+sh[1].slice(1)}, ${an[1]}. ${S.lens}mm full-frame equivalent ${ln[1]} lens, ${S.ratio} frame. Camera ${S.h} m high, ${S.dist} m horizontally from the main subject, tilt ${sg(pt)}° (positive looks up)${S.roll?`, Dutch angle ${S.roll}°`:''}${panEn}. ${azEn}${szEn}${hzEn}${bgEn} Rectilinear lens, no distortion.
 
 2. Follow A for the scene. Keep the people, clothes, props, poses, objects, background, lighting and art style. Draw every element at its real place in the scene, with the position, size and direction seen from the new camera, not where it appears in A's frame.
 
