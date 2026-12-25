@@ -243,8 +243,9 @@ button:disabled{opacity:.4;cursor:default}
 </div>
 <div class="opt" id="opt-prompt" role="tabpanel" hidden>
  <h2>렌더링 프롬프트</h2>
- <p class="hint">지금 구도를 이미지 제작 요청 문장으로 옮긴 거예요. 카메라를 움직이면 같이 바뀌어요.</p>
- <div class="f"><label for="style">앞에 붙일 스타일</label><input type="text" id="style" autocomplete="off"></div>
+ <div class="seg" id="useSeg" role="group" aria-label="요청문 종류"><button data-c="1">새 컷 (A 기준)</button><button data-c="0">구도만</button></div>
+ <p class="hint" id="useHint"></p>
+ <div class="f" id="styleF"><label for="style">앞에 붙일 스타일</label><input type="text" id="style" autocomplete="off"></div>
  <textarea id="ko" readonly aria-label="한국어 요청 문장"></textarea>
  <textarea id="en" readonly aria-label="English prompt"></textarea>
  <div class="btns"><button class="pri" id="copyKo">한국어 복사</button><button id="copyEn">English 복사</button><button id="frame">프레임 이미지</button></div>
@@ -318,7 +319,7 @@ function rig(pose){const F={};for(const n of ORDER){const b=BONE[n],M=boneRot(b,
  if(!b.p)F[n]={o:[b.o[0],b.o[1]+(pose.dy||0),b.o[2]],m:M};else{const P=F[b.p];F[n]={o:add(P.o,mv(P.m,b.o)),m:mm(P.m,M)}}}return F}
 const HEADY={};const headY=k=>HEADY[k]??=(F=>add(F.head.o,mv(F.head.m,[0,.1,0]))[1])(rig(POSES[k][2]));
 
-const DEF={lens:50,shot:'MS',h:1.6,dist:2.5,az:0,tilt:0,pan:0,roll:0,face:0,ratio:'16:9',keep:false,custom:false,thirds:true,horizon:true,grid:true,axes:true,building:true,crowd:true,style:'egg 플랫컬러',pose:'stand',view:'top',mode:'orbit',oz:1,ov:null,ppl:null,aim:0,loop:false,vguide:false,keys:[],t:0,pane:'cam',two:false,opt:'cam'};
+const DEF={lens:50,shot:'MS',h:1.6,dist:2.5,az:0,tilt:0,pan:0,roll:0,face:0,ratio:'16:9',keep:false,custom:false,thirds:true,horizon:true,grid:true,axes:true,building:true,crowd:true,style:'egg 플랫컬러',pose:'stand',view:'top',mode:'orbit',oz:1,ov:null,ppl:null,aim:0,loop:false,vguide:false,keys:[],t:0,pane:'cam',two:false,opt:'cam',cut:true};
 let S={...DEF};
 
 const ratio=()=>RATIOS[S.ratio];
@@ -585,6 +586,45 @@ function texts(C){
  const panKo=S.pan?`, 카메라를 ${S.pan>0?'오른쪽':'왼쪽'}으로 ${Math.abs(S.pan)}° 팬`:'',panEn=S.pan?`, panned ${Math.abs(S.pan)}° to the ${S.pan>0?'right':'left'}`:'';
  $('ko').value=`${pre}${shotKo}, 풀프레임 환산 ${S.lens}mm ${ln[0]} 렌즈, 화면비 ${S.ratio}. 카메라 높이 ${S.h}m(${pn[0]}), 인물까지 수평 거리 ${S.dist}m, 카메라 방위 ${S.az}°. ${an[0]}, 카메라 틸트 ${sg(pt)}°(+는 올려다봄)${S.roll?`, 더치 앵글 ${S.roll}°`:''}${panKo}. 인물 포즈는 ${po[0]}, 방향은 ${fn[0]}(카메라 기준 ${Math.round(rel())}°). 직선 투영, 렌즈 왜곡 없음.`;
  $('en').value=`${pre}${sh[1]}, ${S.lens}mm full-frame equivalent ${ln[1]} lens, ${S.ratio} frame. Camera ${S.h} m high (${pn[1]}), ${S.dist} m from the subject, azimuth ${S.az}°. ${an[1][0].toUpperCase()+an[1].slice(1)}, camera tilt ${sg(pt)}° (positive looks up)${S.roll?`, Dutch angle ${S.roll}°`:''}${panEn}. Subject ${po[1]}, in ${fn[1]} (${Math.round(rel())}° from camera). Rectilinear lens, no distortion.`;
+ if(S.cut)cutTexts(C,{sh,ln,an,fn,pt,sg,panKo,panEn,vf});
+}
+// 새 컷 공통 요청문: A를 보고 채울 칸 없이 카메라 값만 자동으로 바뀐다. 첫 이미지 A(히어로 프레임), 둘째 이미지 B(프레임 이미지)
+function cutTexts(C,{sh,ln,an,fn,pt,sg,panKo,panEn,vf}){
+ const d=-Math.round(rel()),a=Math.abs(d);
+ const y=Math.round((.5+Math.tan(C.pitch*R)/(2*Math.tan(vf*R/2)))*100),out=Math.abs(C.pitch)>=89||y<0||y>100,up=C.pitch<0;
+ const hzKo=S.roll?'':out?` 지평선은 화면 ${up?'위쪽':'아래쪽'} 밖에 있다.`:` 지평선은 화면 위에서 ${y}% 높이에 있다.`;
+ // 주인공(서 있는 키 1.75m)이 화면에서 차지하는 자리. 숫자를 적어야 이미지 도구가 크기를 맞춘다
+ const at=Y=>{const v=sub([0,Y,0],C.P),z=dot(v,C.f),k=2*z*Math.tan(vf*R/2);return z<.15?null:[Math.round((.5+dot(v,C.r)/(k*ratio()))*100),Math.round((.5-dot(v,C.u)/k)*100)]};
+ const hd=at(1.75),ft=at(0),ok=hd&&ft&&!S.roll&&Math.abs(C.pitch)<60,size=ok?ft[1]-hd[1]:0;
+ const szKo=ok?` 주인공이 똑바로 서 있을 때의 키는 화면 높이의 ${size}%다. 머리 끝은 ${hd[1]<0?'화면 위쪽 밖':hd[1]>100?'화면 아래쪽 밖':`화면 위에서 ${hd[1]}%`}, 발끝은 ${ft[1]>100?'화면 아래쪽 밖':ft[1]<0?'화면 위쪽 밖':`화면 위에서 ${ft[1]}%`}, 가로로는 화면 왼쪽에서 ${Math.round((hd[0]+ft[0])/2)}% 자리에 있다.`:'';
+ const szEn=ok?` Standing upright, the main subject is ${size}% of the frame height: top of the head ${hd[1]<0?'above the frame':hd[1]>100?'below the frame':`${hd[1]}% down from the top`}, feet ${ft[1]>100?'below the frame':ft[1]<0?'above the frame':`${ft[1]}% down from the top`}, horizontally ${Math.round((hd[0]+ft[0])/2)}% from the left.`:'';
+ // 지평선이 화면 위쪽 밖이면 화면 위끝이 닿는 바닥까지의 거리, 아래쪽 밖이면 바닥이 안 보임
+ const far=out&&up&&!S.roll&&-C.pitch-vf/2>0&&-C.pitch-vf/2<89?S.h/Math.tan((-C.pitch-vf/2)*R):0,fm=far<10?r1(far):Math.round(far);
+ const bgKo=far?` 화면 위끝에 보이는 바닥은 카메라에서 약 ${fm}m 떨어진 곳이다. 하늘과 그보다 먼 배경은 이 카메라에 보이지 않으므로 그리지 않는다.`:out&&!up&&!S.roll?' 바닥은 이 카메라에 보이지 않으므로 그리지 않는다.':'';
+ const bgEn=far?` The ground at the top edge of the frame is about ${fm} m from the camera. The sky and any background farther than that are not visible from this camera, so do not draw them.`:out&&!up&&!S.roll?' The ground is not visible from this camera, so do not draw it.':'';
+ const hzEn=S.roll?'':out?` The horizon is outside the frame, ${up?'above':'below'} it.`:` The horizon sits ${y}% down from the top of the frame.`;
+ const azKo=a<1?'카메라는 주인공의 정면에 있다.':a>179?'카메라는 주인공의 바로 뒤에 있다.':`카메라는 주인공을 정면에서 마주 본 자리에서 ${d>0?'오른쪽':'왼쪽'}으로 ${a}° 돌아간 위치에 있다(${fn[0]}).`;
+ const azEn=a<1?'The camera is directly in front of the main subject.':a>179?'The camera is directly behind the main subject.':`Starting from facing the main subject head-on, the camera has moved ${a}° around to the ${d>0?'right':'left'} (${fn[1]}).`;
+ $('ko').value=`첫 번째 이미지(A)의 장면을 두 번째 이미지(B)의 카메라 앵글로 다시 그려라.
+
+1. 카메라는 B를 따른다. A의 원래 구도는 따르지 않는다.
+${sh[0]}, ${an[0]}. 풀프레임 환산 ${S.lens}mm ${ln[0]} 렌즈, 화면비 ${S.ratio}. 카메라 높이 ${S.h}m, 주인공까지 수평 거리 ${S.dist}m, 틸트 ${sg(pt)}°(+는 올려다봄)${S.roll?`, 더치 앵글 ${S.roll}°`:''}${panKo}. ${azKo}${szKo}${hzKo}${bgKo} 직선 투영, 렌즈 왜곡 없음.
+
+2. 장면은 A를 따른다. 인물, 의상, 소품, 포즈, 사물, 배경, 빛, 화풍을 그대로 유지한다. 모든 소재는 A의 화면 속 자리가 아니라, 장면 안의 실제 자리를 새 카메라에서 본 위치, 크기, 방향으로 그린다.
+
+3. A에 있는 소재를 삭제하지 않는다. B에 보이지 않는 소재도 장면에는 그대로 있다. 단, 새 카메라의 화각과 깊이 때문에 화면 밖으로 나가거나 다른 것에 가려지는 소재는 생략할 수 있다.
+
+4. B는 카메라 안내용이다. 가운데 마네킹은 A의 주인공 자리를 나타낸다. B의 마네킹, 건물, 나무, 가로등, 격자선은 그리지 않는다.`;
+ $('en').value=`Redraw the scene in the first image (A) from the camera angle of the second image (B).
+
+1. Follow B for the camera. Do not follow A's original composition.
+${sh[1][0].toUpperCase()+sh[1].slice(1)}, ${an[1]}. ${S.lens}mm full-frame equivalent ${ln[1]} lens, ${S.ratio} frame. Camera ${S.h} m high, ${S.dist} m horizontally from the main subject, tilt ${sg(pt)}° (positive looks up)${S.roll?`, Dutch angle ${S.roll}°`:''}${panEn}. ${azEn}${szEn}${hzEn}${bgEn} Rectilinear lens, no distortion.
+
+2. Follow A for the scene. Keep the people, clothes, props, poses, objects, background, lighting and art style. Draw every element at its real place in the scene, with the position, size and direction seen from the new camera, not where it appears in A's frame.
+
+3. Do not remove anything that is in A. Elements not shown in B are still in the scene. The only exception: elements that fall outside the frame or are hidden behind something because of the new camera's field of view and depth may be left out.
+
+4. B is only a camera guide. The mannequin in the center marks the position of A's main subject. Do not draw B's mannequins, building, trees, lamp posts or grid lines.`;
 }
 
 const hToS=h=>Math.round(Math.sqrt(h/30)*1000),sToH=v=>Math.max(.05,r2(30*(v/1000)**2));
@@ -653,6 +693,9 @@ function ui(){
  for(const b of $('tabs').querySelectorAll('[data-v]')){const on=b.dataset.v===S.view;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
  for(const b of $('modes').querySelectorAll('button'))b.classList.toggle('on',b.dataset.m===S.mode);
  if(document.activeElement!==$('style'))$('style').value=S.style;
+ for(const b of $('useSeg').children){const on=(b.dataset.c==='1')===S.cut;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+ $('styleF').hidden=S.cut;
+ $('useHint').textContent=S.cut?'완성된 이미지(A)를 지금 카메라로 다시 그리는 공통 요청문이에요. 이미지 도구에 A, 프레임 이미지 순서로 넣고 이 글을 그대로 붙여넣으세요. 고칠 곳은 없어요.':'지금 구도를 이미지 제작 요청 문장으로 옮긴 거예요. 카메라를 움직이면 같이 바뀌어요.';
  tlSync();histSync();
 }
 function load(s){if(!s||typeof s!=='object')return false;const n={...DEF};
@@ -703,6 +746,7 @@ $('rel').addEventListener('input',e=>{mark();S.face=wrap(S.az+ +e.target.value);
 $('keep').onclick=()=>{mark();S.keep=!S.keep;pending=false;sync()};
 for(const k of['thirds','horizon','grid','axes','building','crowd'])$(k).addEventListener('change',e=>{pending=false;mark();S[k]=e.target.checked;sync()});
 $('style').addEventListener('input',e=>{mark();S.style=e.target.value;texts(camera());save();histSync()});
+for(const b of $('useSeg').children)b.onclick=()=>{const c=b.dataset.c==='1';if(c===S.cut)return;pending=false;mark();pending=false;S.cut=c;sync()};
 
 for(const[t,v]of[['정면',0],['쓰리쿼터 왼쪽',-45],['쓰리쿼터 오른쪽',45],['측면 왼쪽',-90],['측면 오른쪽',90],['뒷모습',180]]){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{mark();S.face=wrap(S.az+v);pending=false;sync()};$('faces').append(b)}
 
@@ -831,7 +875,8 @@ $('copyEn').onclick=()=>copy($('en').value,'English 문장을');
 $('copyCode').onclick=()=>{const t='CAMLAB1 '+JSON.stringify(S);$('code').value=t;copy(t,'설정 코드를')};
 $('apply').onclick=()=>{const t=$('code').value.trim().replace(/^CAMLAB1\s*/,'');try{mark();pending=false;if(load(JSON.parse(t))){T=0;rebase();sync();toast('설정을 적용했어요.')}else toast('설정 코드를 읽지 못했어요.')}catch{toast('설정 코드를 읽지 못했어요.')}};
 $('reset').onclick=()=>{mark();pending=false;S={...DEF,keys:S.keys,pane:S.pane,two:S.two,opt:S.opt};fitShot();sync();toast('카메라를 처음 설정으로 돌렸어요. 키프레임은 그대로예요.')};
-$('frame').onclick=()=>{const a=ratio(),w=a>=1?1600:Math.round(1600*a),h=a>=1?Math.round(1600/a):1600,k=document.createElement('canvas');k.width=w;k.height=h;render(k.getContext('2d'),w,h,true);$('img').src=k.toDataURL('image/png');$('dlg').showModal()};
+$('frame').onclick=()=>{const a=ratio(),w=a>=1?1600:Math.round(1600*a),h=a>=1?Math.round(1600/a):1600,k=document.createElement('canvas');k.width=w;k.height=h;const o=S;if(S.cut)S={...S,thirds:false,horizon:false,axes:false,ppl:S.ppl||[]}; // 새 컷: 보조선과 기본 배경 인물은 빼고, 직접 배치한 배경 인물만 남긴다
+ render(k.getContext('2d'),w,h,true);S=o;$('img').src=k.toDataURL('image/png');$('dlg').showModal()};
 $('close').onclick=()=>$('dlg').close();
 
 // ── 타임라인
